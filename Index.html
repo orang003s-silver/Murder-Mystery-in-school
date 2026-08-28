@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사라진 연주 — 사건수사 기록</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --night:#171d38;
+  --night-deep:#0f1326;
+  --panel:#1f2646;
+  --wood:#2b1f16;
+  --wood-dark:#1c140d;
+  --paper:#f4ecd8;
+  --paper-dark:#e6dabd;
+  --ink:#2b2118;
+  --ink-soft:#5a4d3c;
+  --amber:#e2a542;
+  --amber-deep:#b97f22;
+  --rust:#b3543a;
+  --sage:#6f9573;
+  --sage-deep:#4d7052;
+  --text-light:#ece7da;
+  --text-dim:#a9a798;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Noto Sans KR', sans-serif;
+  background:
+    radial-gradient(ellipse at 20% -10%, #232b52 0%, transparent 55%),
+    radial-gradient(ellipse at 90% 110%, #1a2140 0%, transparent 50%),
+    var(--night);
+  color:var(--text-light);
+  min-height:100vh;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px;}
+
+/* 상단바 */
+.topbar{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-bottom:1px solid rgba(236,231,218,0.15);
+  padding-bottom:14px;margin-bottom:24px;flex-wrap:wrap;gap:10px;
+}
+.topbar .case-no{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--amber);}
+.topbar h1{font-family:'Noto Serif KR',serif;font-size:22px;margin:2px 0 0;font-weight:700;}
+.progress-track{display:flex;gap:6px;}
+.progress-dot{
+  font-size:11px;padding:5px 10px;border-radius:3px;
+  background:rgba(255,255,255,0.04);color:var(--text-dim);
+  border:1px solid rgba(255,255,255,0.08);white-space:nowrap;
+}
+.progress-dot.done{background:rgba(226,165,66,0.16);color:var(--amber);border-color:rgba(226,165,66,0.4);}
+.progress-dot.now{background:var(--amber);color:var(--wood-dark);border-color:var(--amber);font-weight:700;}
+
+/* 레이아웃 */
+.layout{display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:start;}
+@media (max-width:800px){.layout{grid-template-columns:1fr;}}
+
+/* 메인 카드 (종이) */
+.scene{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:2px;
+  padding:34px 36px;
+  position:relative;
+  box-shadow:0 18px 40px rgba(0,0,0,0.35);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(90,77,60,0.035) 0px, rgba(90,77,60,0.035) 1px, transparent 1px, transparent 26px);
+}
+.scene::before{
+  content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-3deg);
+  width:46px;height:16px;background:rgba(226,165,66,0.55);border:1px solid rgba(150,100,20,0.3);
+}
+.scene h2{
+  font-family:'Noto Serif KR',serif;font-size:20px;margin:0 0 4px;color:var(--ink);
+}
+.scene .eyebrow{font-size:12px;letter-spacing:2px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:6px;}
+.scene p{line-height:1.85;font-size:15.5px;margin:0 0 14px;color:var(--ink);}
+.scene p:last-of-type{margin-bottom:0;}
+
+/* 쪽지 스타일 */
+.note{
+  background:#fbf6e6;
+  border:1px solid var(--paper-dark);
+  padding:16px 18px;
+  margin:18px 4px;
+  font-family:'Noto Serif KR',serif;
+  font-size:15px;
+  line-height:1.7;
+  color:#3a2f21;
+  position:relative;
+  box-shadow:2px 3px 8px rgba(0,0,0,0.12);
+}
+.note::after{
+  content:'';position:absolute;top:-8px;left:20px;width:34px;height:14px;
+  background:rgba(200,190,160,0.7);transform:rotate(-2deg);
+}
+.note.tape-right::after{left:auto;right:20px;transform:rotate(3deg);}
+.note .label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:1px;display:block;margin-bottom:8px;}
+.note .smudge{background:linear-gradient(90deg,#c9bd9e,#b7a97f);color:transparent;border-radius:2px;padding:0 4px;user-select:none;}
+
+/* 인물 카드 (인트로) */
+.cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:20px 0 8px;}
+.cast-card{background:#fbf6e6;border:1px solid var(--paper-dark);padding:12px 13px;box-shadow:1px 2px 5px rgba(0,0,0,0.1);}
+.cast-card .name{font-family:'Noto Serif KR',serif;font-weight:700;font-size:14.5px;margin-bottom:4px;color:#2b2118;}
+.cast-card .desc{font-size:12.5px;color:var(--ink-soft);line-height:1.55;}
+
+/* 퍼즐 영역 */
+.puzzle-box{
+  margin-top:20px;padding-top:18px;border-top:1px dashed var(--paper-dark);
+}
+.puzzle-q{font-weight:700;font-size:15px;margin-bottom:12px;color:var(--ink);}
+.input-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+input[type=text]{
+  flex:1;min-width:180px;
+  font-family:'IBM Plex Mono',monospace;font-size:15px;
+  padding:11px 13px;border:1.5px solid var(--ink-soft);border-radius:3px;
+  background:#fffdf6;color:var(--ink);
+}
+input[type=text]:focus{outline:2px solid var(--amber-deep);outline-offset:1px;}
+button{
+  font-family:'Noto Sans KR',sans-serif;font-weight:700;font-size:14px;
+  padding:11px 20px;border-radius:3px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);cursor:pointer;
+}
+button:hover{background:#43382a;}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink-soft);font-weight:500;}
+button.ghost:hover{background:rgba(90,77,60,0.08);}
+button:disabled{opacity:0.5;cursor:not-allowed;}
+
+.choices{display:flex;flex-direction:column;gap:9px;margin-top:4px;}
+.choice-btn{
+  text-align:left;background:#fffdf6;border:1.5px solid var(--paper-dark);
+  color:var(--ink);padding:12px 14px;border-radius:3px;font-size:14.5px;line-height:1.55;
+  font-weight:400;cursor:pointer;
+}
+.choice-btn:hover{border-color:var(--ink-soft);background:#fbf3df;}
+.choice-btn.correct{background:rgba(111,149,115,0.18);border-color:var(--sage-deep);}
+.choice-btn.wrong{background:rgba(179,84,58,0.14);border-color:var(--rust);}
+.choice-btn:disabled{cursor:default;}
+
+.hint-toggle{background:none;border:none;color:var(--amber-deep);font-size:13px;font-weight:700;padding:6px 0;cursor:pointer;text-decoration:underline;}
+.hint-text{display:none;font-size:13.5px;color:var(--ink-soft);background:rgba(226,165,66,0.12);padding:10px 12px;border-radius:3px;margin-top:8px;border-left:3px solid var(--amber-deep);}
+.hint-text.show{display:block;}
+
+.feedback{margin-top:12px;font-size:14px;padding:11px 13px;border-radius:3px;display:none;}
+.feedback.show{display:block;}
+.feedback.bad{background:rgba(179,84,58,0.13);color:#7a3624;border-left:3px solid var(--rust);}
+.feedback.good{background:rgba(111,149,115,0.17);color:#33502f;border-left:3px solid var(--sage-deep);}
+
+.explain{
+  display:none;margin-top:16px;padding:14px 16px;background:rgba(111,149,115,0.13);
+  border-left:3px solid var(--sage-deep);border-radius:3px;font-size:14px;line-height:1.7;color:#33502f;
+}
+.explain.show{display:block;}
+.explain .tag{font-weight:700;display:block;margin-bottom:4px;font-size:12.5px;letter-spacing:1px;color:var(--sage-deep);}
+
+.next-row{margin-top:20px;display:none;}
+.next-row.show{display:block;}
+
+/* 사이드바 증거보드 */
+.board{
+  background:
+    repeating-linear-gradient(90deg, var(--wood) 0px, var(--wood) 3px, var(--wood-dark) 3px, var(--wood-dark) 6px);
+  border-radius:4px;padding:18px 14px;
+  box-shadow:0 14px 30px rgba(0,0,0,0.4);
+  position:sticky;top:20px;
+}
+.board h3{font-family:'Noto Serif KR',serif;font-size:13.5px;color:var(--amber);margin:0 0 12px;letter-spacing:1px;text-align:center;}
+.evidence-list{display:flex;flex-direction:column;gap:12px;}
+.evidence-empty{font-size:12px;color:rgba(236,231,218,0.4);text-align:center;padding:20px 6px;line-height:1.6;}
+.pin{
+  background:var(--paper);color:var(--ink);padding:10px 12px;border-radius:2px;
+  box-shadow:3px 4px 9px rgba(0,0,0,0.45);position:relative;font-size:12.5px;line-height:1.5;
+}
+.pin::before{
+  content:'';position:absolute;top:-6px;left:12px;width:11px;height:11px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #e8a542, #a86a1c);box-shadow:0 2px 3px rgba(0,0,0,0.4);
+}
+.pin .pin-title{font-weight:700;font-family:'Noto Serif KR',serif;display:block;margin-bottom:3px;font-size:13px;}
+
+/* 인트로 / 엔딩 전체화면 카드 */
+.hero{text-align:center;padding:50px 20px 10px;}
+.hero .kicker{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:3px;color:var(--amber);margin-bottom:14px;}
+.hero h1{font-family:'Noto Serif KR',serif;font-size:34px;margin:0 0 6px;}
+.hero .sub{color:var(--text-dim);font-size:14px;margin-bottom:6px;}
+
+.hidden{display:none !important;}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0;}
+.summary-card{background:#fbf6e6;border:1px solid var(--paper-dark);padding:14px 16px;border-radius:3px;}
+.summary-card .num{font-family:'IBM Plex Mono',monospace;color:var(--sage-deep);font-size:11px;letter-spacing:1px;display:block;margin-bottom:5px;}
+.summary-card .t{font-weight:700;font-size:14px;margin-bottom:4px;}
+.summary-card .d{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+
+details.teacher{margin-top:26px;border-top:1px dashed var(--paper-dark);padding-top:16px;}
+details.teacher summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--ink);}
+details.teacher .body{margin-top:12px;font-size:14px;line-height:1.8;color:var(--ink);}
+details.teacher ol{padding-left:20px;margin:8px 0 0;}
+details.teacher li{margin-bottom:6px;}
+
+.restart-row{text-align:center;margin-top:28px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar" id="topbar">
+    <div>
+      <div class="case-no">사건번호 03-27</div>
+      <h1>사라진 연주</h1>
+    </div>
+    <div class="progress-track" id="progressTrack"></div>
+  </div>
+
+  <div id="introScreen">
+    <div class="scene hero" style="text-align:left;">
+      <div class="eyebrow">OO중학교 학생생활지도부 · 특별수사기록</div>
+      <h2 style="font-size:24px;">방과 후, 텅 빈 교실</h2>
+      <p>방과 후, 텅 빈 3학년 2반 교실. 사물함 위에 쌓인 먼지, 칠판에 남은 오늘의 알림장. 그런데 한 사람의 자리만 유난히 비어 보인다. <b>연주가 사라졌다.</b></p>
+      <p>담임 선생님이 연주의 책상을 살펴보다가 낯선 종이 한 장을 발견했다. 구겨진 채 책상 서랍 깊숙이 끼워져 있던 쪽지였다.</p>
+      <div class="note">
+        <span class="label">발견된 쪽지</span>
+        다 너희 때문이야. 복수할 거야.
+      </div>
+      <p>교실이 소란스러워졌다. 그리고 하나둘, 아이들 사이에서 흘러나온 이야기들이 모이기 시작했다.</p>
+      <p>요즘 학교에는 이상한 소문이 돌고 있었다. <i>"늦은 밤, 3층 여자 화장실 거울 앞에서 소원을 빌면 그 소원이 이루어진다."</i> 아이들은 웃어넘겼지만, 누군가는 진지하게 믿고 있었다.</p>
+      <p>그리고 오늘, 종례가 끝난 뒤 교실에 남아 있던 네 사람이 있었다는 목격담이 들려왔다. 연주, 태형, 연아, 그리고 수아. <b>수아는 오늘 학교에 오지 않았다.</b></p>
+
+      <div class="cast">
+        <div class="cast-card"><div class="name">연주</div><div class="desc">실종된 학생. 평소 반에서 목소리가 크고 친구들 사이에서 영향력이 있다.</div></div>
+        <div class="cast-card"><div class="name">태형</div><div class="desc">연주와 늘 붙어다니는 친구. 종례 후 함께 남아있었다는 목격담이 있다.</div></div>
+        <div class="cast-card"><div class="name">연아</div><div class="desc">태형과 마찬가지로 연주 곁을 지키는 친구. 역시 종례 후 목격되었다.</div></div>
+        <div class="cast-card"><div class="name">수아</div><div class="desc">오늘 결석한 학생. 조용한 성격으로 반에서 눈에 띄지 않는 편이다.</div></div>
+        <div class="cast-card"><div class="name">현우</div><div class="desc">종례 후 교실 근처에 남아있다가 네 사람을 목격한 반 친구.</div></div>
+        <div class="cast-card"><div class="name">민수</div><div class="desc">화장실 소문을 잘 알고 있으며, 평소 연주 무리를 좋게 보지 않던 반 친구.</div></div>
+      </div>
+
+      <p style="margin-top:18px;">담임 선생님은 당신에게 부탁했다. <b>"연주를 찾아줘. 그리고 무슨 일이 있었는지도."</b></p>
+      <div style="text-align:center;margin-top:26px;">
+        <button id="startBtn">수사 시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="hidden">
+    <div class="layout">
+      <div id="sceneHost"></div>
+      <div class="board">
+        <h3>증거 보드</h3>
+        <div class="evidence-list" id="evidenceList">
+          <div class="evidence-empty">아직 수집된 단서가 없습니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="endingScreen" class="hidden">
+    <div class="scene">
+      <div class="eyebrow">사건 종결 보고</div>
+      <h2 style="font-size:24px;">거울 앞에서 빈 소원</h2>
+      <p id="endingText1"></p>
+      <div class="note tape-right"></div>
+      <p id="endingText2"></p>
+      <p id="endingText3"></p>
+
+      <h2 style="font-size:17px;margin-top:26px;">이 사건에서 찾은 것들</h2>
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <details class="teacher">
+        <summary>선생님·학부모를 위한 안내 (펼치기)</summary>
+        <div class="body">
+          이 게임은 집단 괴롭힘 상황에서 <b>보복이 아닌 평화적 해결</b>, <b>방관자에서 조력자로의 전환</b>, <b>도움 요청의 용기</b>를 다루는 도덕 교육용 방탈출 게임입니다. 플레이 후 아래 질문으로 이야기를 나눠보세요.
+          <ol>
+            <li>수아는 왜 스스로 문제를 해결하려고 했을까요?</li>
+            <li>현우와 민수처럼 목격했지만 나서지 않은 사람을 '방관자'라고 해요. 방관자는 왜 위험할까요?</li>
+            <li>만약 내가 현우나 민수였다면 그 순간 어떻게 행동했을까요?</li>
+            <li>폭력을 당했을 때, 또는 목격했을 때 도움을 요청할 수 있는 곳은 어디가 있을까요?</li>
+          </ol>
+        </div>
+      </details>
+
+      <div class="restart-row">
+        <button class="ghost" id="restartBtn">처음부터 다시 하기</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const stages = [
+  {
+    id:'locker', label:'사물함', title:'수아의 사물함',
+    narrative:[
+      "현우와 민수를 통해 확인한 것은, 수아가 최근 들어 부쩍 위축돼 보였다는 것이었다. 담임 선생님의 허락을 받아 수아의 사물함을 열어보기로 했다.",
+      "자물쇠는 숫자가 아니라 문장으로 여는 방식이었다. 사물함 문틈 사이로 구겨진 쪽지 두 장이 보인다."
+    ],
+    notes:[
+      {label:'쪽지 1', text:'폭행에 가담한 사람은 총 세 명이나 된다. 이 세 명에게 모두 복수할 거야.'},
+      {label:'쪽지 2', text:'나는 이들을 <span class="smudge">지워짐</span>폭력으로 신고하고 싶어. 근데 보복하면 어떡하지? 그냥... 내가 혼자 해결하자...'}
+    ],
+    type:'text',
+    question:'두 쪽지를 조합하면 사물함 자물쇠를 열 수 있는 단어가 완성된다. 빈칸에 들어갈 답을 입력해보자.',
+    placeholder:'예: OO적 OOOO',
+    accept:['집단적 학교폭력','집단적학교폭력','집단 학교폭력','집단학교폭력'],
+    hint:'쪽지 1에는 폭력에 가담한 인원 수가 나와 있고, 쪽지 2에는 지워진 글자가 있어요. 여러 명이 함께 저지른 폭력을 무엇이라고 부를까요? 그 단어와 지워진 글자를 이어 붙여보세요.',
+    explanation:"정답이에요. '집단적 학교폭력'은 여러 명이 한 사람을 지속적으로 괴롭히는 것을 말해요. 가해자가 여러 명일수록 피해 학생은 더 큰 무력감과 고립감을 느끼기 쉽습니다.",
+    clue:'사물함 암호 — 집단적 학교폭력'
+  },
+  {
+    id:'diary', label:'다이어리', title:'다이어리 속 비밀',
+    narrative:[
+      "사물함 안에는 낡은 다이어리가 있었다. 조심스레 펼쳐보니, 첫 장에 세 사람의 얼굴이 그려져 있다. 연주, 태형, 연아. 그리고 그 아래, 흔들리는 글씨로 적힌 '복수 계획'.",
+      "연주의 얼굴 옆에는 이렇게 적혀 있었다."
+    ],
+    notes:[
+      {label:'다이어리', text:'범행 장소는 나를 자주 불렀던 곳.'}
+    ],
+    narrative2:[
+      "다이어리를 들고 태형과 연아를 찾아갔다. 두 사람은 다이어리를 보자마자 얼굴이 하얗게 질렸지만, 입은 쉽게 열리지 않는다.",
+      "\"…몰라. 나도 잘 몰라.\""
+    ],
+    type:'choice',
+    question:'지금 이 순간, 또 다른 폭력이 벌어지는 걸 막으려면 태형과 연아에게 어떻게 말해야 할까?',
+    options:[
+      {text:'폭력은 또 다른 폭력을 낳을 뿐이야. 지금이라도 막으려면 너희가 책임지고 사실대로 말해줘야 해.', correct:true},
+      {text:'너희가 말하지 않으면 나도 똑같이 되갚아 줄 거야.', correct:false, feedback:'위협은 상대를 더 움츠러들게 만들 뿐, 진실을 이끌어내지 못해요.'},
+      {text:'꼴좋다. 너희도 곧 당하겠네. 거기서 그냥 떨고나 있어.', correct:false, feedback:'상대의 고통을 조롱하는 태도는 문제 해결에 도움이 되지 않아요.'}
+    ],
+    hint:'수업 시간에 배운 내용을 되짚어보자. 위협하거나 조롱하는 말은 진심 어린 반성을 이끌어내기 어려워요.',
+    explanation:"맞아요. 책임을 회피하지 않도록 돕는 말은 상대를 위협하지 않으면서도 잘못을 마주하게 해요. 폭력의 악순환을 끊는 첫걸음은 '되갚아주는 것'이 아니라 '사실을 마주하고 책임지는 것'입니다.",
+    afterNarrative:'"…체육관이야. 우리가 걔를 자주 체육관으로 불렀어." 태형이 고개를 떨군 채 겨우 대답했다.',
+    clue:'장소 단서 — 체육관'
+  },
+  {
+    id:'gym', label:'체육관', title:'체육관 창고 앞',
+    narrative:[
+      "체육관으로 달려갔다. 바닥에는 축축한 운동장 흙이 창고 입구까지 이어져 있었다. 누군가 이곳을 드나든 흔적이다.",
+      "창고 문 앞에 다다르자 문이 굳게 잠겨 있다. 문 옆 벽에는 낡은 안내문이 붙어 있다."
+    ],
+    notes:[
+      {label:'벽면 안내문', text:'학교폭력을 당했다면, 주저하지 말고 신고하세요. 신고 · 상담 전화 : ● ● ●'}
+    ],
+    type:'text',
+    question:'창고 잠금장치에는 세 자리 숫자가 필요하다. 학교폭력을 신고할 수 있는 전화번호를 떠올려보자.',
+    placeholder:'숫자 3자리',
+    accept:['117'],
+    hint:'경찰 신고(112)나 화재 신고(119)와는 달라요. 학교폭력만을 위한 24시간 전용 상담·신고 전화가 따로 있어요.',
+    explanation:"정답, 117! 학교폭력 신고·상담 전화는 117이에요. 24시간 언제든 걸 수 있고, 문자로도 상담할 수 있어요(#0117). 힘든 일을 혼자 해결하려 하지 않고 도움을 요청하는 것도 용기입니다.",
+    clue:'창고 암호 — 117'
+  },
+  {
+    id:'lockerRoom', label:'락커', title:'창고 안, 철제 락커',
+    narrative:[
+      "창고 문을 열자 어둠 속에서 부스럭거리는 소리가 들린다. 구석의 낡은 철제 락커 안에서 두드리는 소리와 함께 희미한 목소리가 들려온다.",
+      "\"…거기 누구 없어요? 저 좀 꺼내주세요.\" 연주였다.",
+      "락커에는 자물쇠 대신 다이얼식 문구 잠금장치가 달려 있고, 옆에는 이런 문구가 적혀 있다."
+    ],
+    notes:[
+      {label:'락커에 적힌 문구', text:'타인의 고통에 민감하게 반응하고, 내가 도움을 줄 수 있는 행동을 미리 떠올려 그 결과를 예측해보는 능력. 이 능력을 무엇이라고 부를까?'}
+    ],
+    type:'text',
+    question:'다이얼식 문구 잠금장치에 답을 입력해보자.',
+    placeholder:'도덕적 OOOO',
+    accept:['도덕적 상상력','도덕적상상력'],
+    hint:"도덕 수업 시간에 배운 개념이에요. '도덕적 OOO'이라는 이름이 붙어 있고, 다른 사람의 입장이 되어 상상해보는 힘과 관련이 있어요.",
+    explanation:"맞아요, '도덕적 상상력'이에요. 다른 사람의 감정과 상황을 상상해보고, 내 행동이 어떤 결과로 이어질지 미리 그려보는 능력이죠. 이 힘이 있으면 방관자가 아니라 '도움을 주는 사람'이 될 수 있어요.",
+    afterNarrative:'락커 문이 열리고 연주가 나온다. 겁에 질린 얼굴로 주저앉은 연주가 힘겹게 말한다. "수아가... 나를 여기 가뒀어. 나 진짜 잘못한 거 알아. 근데 수아가 위험한 짓을 할까 봐 무서워." 창고를 나서려는 순간, 문 앞을 누군가 막아선다. 수아다.',
+    clue:'락커 암호 — 도덕적 상상력'
+  }
+];
+
+const finalStage = {
+  label:'설득', title:'수아와의 대화',
+  narrative:[
+    '수아는 문 앞을 가로막고 서 있다. 눈에는 눈물이 그렁그렁하다.',
+  ],
+  quote:'"…왜 왔어. 아무도 날 도와주지 않았잖아. 선생님한테 말해도 아무것도 안 바뀌었어. 그래서 나 혼자 해결하려고 한 거야."',
+  rounds:[
+    {
+      question:'수아에게 어떤 말을 먼저 건네야 할까?',
+      options:[
+        {text:'네가 얼마나 힘들었을지 짐작도 안 가. 그동안 아무도 몰라줘서 정말 미안해.', correct:true},
+        {text:'그래도 이건 아니지. 네가 더 나쁜 사람 되는 거야.', correct:false, feedback:'옳고 그름을 따지기 전에, 먼저 수아의 마음을 들어주는 게 필요해요.'},
+        {text:'빨리 비켜, 이러다 너까지 곤란해져.', correct:false, feedback:'위협하듯 다그치면 수아는 더 마음을 닫아버릴 거예요.'}
+      ],
+      hint:'잘잘못을 따지기 전에 상대의 감정을 먼저 알아주는 말이 필요해요.',
+      afterQuote:'"…그동안 아무도 이런 말 안 해줬어." 수아가 잠시 흔들린다. "…그래도 이건 내가 알아서 할 일이야. 너네가 뭘 할 수 있는데?"'
+    },
+    {
+      question:'이제 수아에게 앞으로 무엇을 함께 하겠다고 말해야 할까?',
+      options:[
+        {text:'혼자 짊어지지 마. 나도 같이 선생님께 알리고, 앞으로 무슨 일이 생기면 절대 방관하지 않고 네 곁에서 도울게.', correct:true},
+        {text:'일단 오늘 일은 그냥 덮어두자. 조용히 넘어가는 게 서로한테 나아.', correct:false, feedback:'문제를 덮어두면 같은 일이 반복될 수 있어요. 방관하지 않는다는 건 눈감아주는 게 아니라 함께 행동하는 거예요.'},
+        {text:'연주랑 태형, 연아는 내가 알아서 혼내줄게. 걱정 마.', correct:false, feedback:'또 다른 보복은 폭력의 악순환을 반복시킬 뿐이에요. 평화적인 해결 방법을 찾아야 해요.'}
+      ],
+      hint:'방관도, 또 다른 보복도 답이 아니에요. 함께, 정식으로 문제를 해결하겠다는 약속이 필요해요.'
+    }
+  ],
+  explanation:'폭력을 멈추는 힘은 되갚아주는 것이 아니라, 곁에 있어주는 것에서 나와요. 방관자였던 사람이 조력자가 되기로 결심하는 순간, 폭력의 악순환은 끊어질 수 있습니다.',
+  clue:'수아의 마음 — 함께 해결하겠다는 약속'
+};
+
+let stageIndex = 0;
+let solvedCount = 0;
+
+const sceneHost = document.getElementById('sceneHost');
+const evidenceList = document.getElementById('evidenceList');
+const progressTrack = document.getElementById('progressTrack');
+
+function renderProgress(){
+  progressTrack.innerHTML = '';
+  const labels = stages.map(s=>s.label).concat([finalStage.label]);
+  labels.forEach((l,i)=>{
+    const d = document.createElement('div');
+    d.className = 'progress-dot' + (i < stageIndex ? ' done' : (i === stageIndex ? ' now' : ''));
+    d.textContent = l;
+    progressTrack.appendChild(d);
+  });
+}
+
+function addEvidence(text){
+  if(evidenceList.querySelector('.evidence-empty')){
+    evidenceList.innerHTML = '';
+  }
+  const parts = text.split(' — ');
+  const pin = document.createElement('div');
+  pin.className = 'pin';
+  pin.innerHTML = '<span class="pin-title">' + parts[0] + '</span>' + (parts[1] || '');
+  evidenceList.appendChild(pin);
+}
+
+function normalize(s){
+  return s.replace(/\s+/g,'').trim();
+}
+
+function renderStage(){
+  renderProgress();
+  const stage = stages[stageIndex];
+  if(!stage){
+    renderFinalStage();
+    return;
+  }
+
+  let notesHtml = (stage.notes||[]).map((n,i)=>
+    '<div class="note'+(i%2===1?' tape-right':'')+'"><span class="label">'+n.label+'</span>'+n.text+'</div>'
+  ).join('');
+
+  let html = '<div class="scene">';
+  html += '<div class="eyebrow">'+ (stageIndex+1) +' / '+ (stages.length+1) +' 단계 · '+stage.label+'</div>';
+  html += '<h2>'+stage.title+'</h2>';
+  stage.narrative.forEach(p=> html += '<p>'+p+'</p>');
+  html += notesHtml;
+  if(stage.narrative2){
+    stage.narrative2.forEach(p=> html += '<p>'+p+'</p>');
+  }
+
+  html += '<div class="puzzle-box">';
+  html += '<div class="puzzle-q">'+stage.question+'</div>';
+
+  if(stage.type === 'text'){
+    html += '<div class="input-row">';
+    html += '<input type="text" id="puzzleInput" placeholder="'+stage.placeholder+'" />';
+    html += '<button id="submitBtn">자물쇠 열기</button>';
+    html += '</div>';
+  } else {
+    html += '<div class="choices" id="choiceList">';
+    stage.options.forEach((opt,i)=>{
+      html += '<button class="choice-btn" data-idx="'+i+'">'+opt.text+'</button>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div><button class="hint-toggle" id="hintToggle">힌트 보기</button></div>';
+  html += '<div class="hint-text" id="hintText">'+stage.hint+'</div>';
+  html += '<div class="feedback" id="feedback"></div>';
+  html += '<div class="explain" id="explain"><span class="tag">알아두면 좋은 점</span>'+stage.explanation+'</div>';
+  html += '<div class="next-row" id="nextRow"><button id="nextBtn">다음으로</button></div>';
+  html += '</div>';
+  html += '</div>';
+
+  sceneHost.innerHTML = html;
+
+  document.getElementById('hintToggle').addEventListener('click', ()=>{
+    document.getElementById('hintText').classList.toggle('show');
+  });
+
+  if(stage.type === 'text'){
+    document.getElementById('submitBtn').addEventListener('click', ()=> checkTextAnswer(stage));
+    document.getElementById('puzzleInput').addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter') checkTextAnswer(stage);
+    });
+  } else {
+    document.querySelectorAll('#choiceList .choice-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> checkChoiceAnswer(stage, parseInt(btn.dataset.idx)));
+    });
+  }
+}
+
+function checkTextAnswer(stage){
+  const input = document.getElementById('puzzleInput');
+  const val = input.value;
+  const feedback = document.getElementById('feedback');
+  if(!val || !val.trim()){
+    feedback.className = 'feedback show bad';
+    feedback.textContent = '답을 입력해주세요.';
+    return;
+  }
+  const norm = normalize(val);
+  const ok = stage.accept.some(a => normalize(a) === norm);
+  if(ok){
+    solveCurrentStage(stage);
+  } else {
+    feedback.className = 'feedback show bad';
+    feedback.textContent = '자물쇠가 열리지 않는다. 다시 생각해보자.';
+  }
+}
+
+function checkChoiceAnswer(stage, idx){
+  const opt = stage.options[idx];
+  const buttons = document.querySelectorAll('#choiceList .choice-btn');
+  const feedback = document.getElementById('feedback');
+  if(opt.correct){
+    buttons.forEach(b=>{ b.disabled = true; });
+    buttons[idx].classList.add('correct');
+    solveCurrentStage(stage);
+  } else {
+    buttons[idx].classList.add('wrong');
+    buttons[idx].disabled = true;
+    feedback.className = 'feedback show bad';
+    feedback.textContent = opt.feedback;
+  }
+}
+
+function solveCurrentStage(stage){
+  document.getElementById('feedback').classList.remove('show');
+  document.getElementById('explain').classList.add('show');
+  document.getElementById('nextRow').classList.add('show');
+  if(stage.type === 'text'){
+    document.getElementById('puzzleInput').disabled = true;
+    document.getElementById('submitBtn').disabled = true;
+  }
+  addEvidence(stage.clue);
+  solvedCount++;
+
+  if(stage.afterNarrative){
+    const scene = sceneHost.querySelector('.scene');
+    const p = document.createElement('p');
+    p.style.marginTop = '16px';
+    p.style.fontStyle = 'italic';
+    p.style.color = 'var(--ink-soft)';
+    p.textContent = stage.afterNarrative;
+    document.getElementById('explain').insertAdjacentElement('afterend', p);
+  }
+
+  document.getElementById('nextBtn').addEventListener('click', ()=>{
+    stageIndex++;
+    renderStage();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }, {once:true});
+}
+
+/* ---- 최종 단계: 수아 설득 ---- */
+let finalRoundIndex = 0;
+
+function renderFinalStage(){
+  renderProgress();
+  let html = '<div class="scene">';
+  html += '<div class="eyebrow">'+(stages.length+1)+' / '+(stages.length+1)+' 단계 · '+finalStage.label+'</div>';
+  html += '<h2>'+finalStage.title+'</h2>';
+  finalStage.narrative.forEach(p=> html += '<p>'+p+'</p>');
+  html += '<div class="note tape-right">'+finalStage.quote+'</div>';
+  html += '<div id="finalRoundHost"></div>';
+  html += '</div>';
+  sceneHost.innerHTML = html;
+  finalRoundIndex = 0;
+  renderFinalRound();
+}
+
+function renderFinalRound(){
+  const round = finalStage.rounds[finalRoundIndex];
+  const host = document.getElementById('finalRoundHost');
+  let html = '<div class="puzzle-box">';
+  html += '<div class="puzzle-q">'+round.question+'</div>';
+  html += '<div class="choices" id="finalChoiceList">';
+  round.options.forEach((opt,i)=>{
+    html += '<button class="choice-btn" data-idx="'+i+'">'+opt.text+'</button>';
+  });
+  html += '</div>';
+  html += '<div><button class="hint-toggle" id="finalHintToggle">힌트 보기</button></div>';
+  html += '<div class="hint-text" id="finalHintText">'+round.hint+'</div>';
+  html += '<div class="feedback" id="finalFeedback"></div>';
+  html += '<div id="finalAfter"></div>';
+  html += '<div class="next-row" id="finalNextRow"><button id="finalNextBtn">다음으로</button></div>';
+  html += '</div>';
+  host.innerHTML = html;
+
+  document.getElementById('finalHintToggle').addEventListener('click', ()=>{
+    document.getElementById('finalHintText').classList.toggle('show');
+  });
+
+  document.querySelectorAll('#finalChoiceList .choice-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = parseInt(btn.dataset.idx);
+      const opt = round.options[idx];
+      const feedback = document.getElementById('finalFeedback');
+      const buttons = document.querySelectorAll('#finalChoiceList .choice-btn');
+      if(opt.correct){
+        buttons.forEach(b=> b.disabled = true);
+        btn.classList.add('correct');
+        feedback.classList.remove('show');
+        if(round.afterQuote){
+          const note = document.createElement('div');
+          note.className = 'note';
+          note.style.marginTop = '14px';
+          note.innerHTML = round.afterQuote;
+          document.getElementById('finalAfter').appendChild(note);
+        }
+        document.getElementById('finalNextRow').classList.add('show');
+        document.getElementById('finalNextBtn').addEventListener('click', ()=>{
+          finalRoundIndex++;
+          if(finalRoundIndex < finalStage.rounds.length){
+            renderFinalRound();
+          } else {
+            solvedCount++;
+            addEvidence(finalStage.clue);
+            showEnding();
+          }
+          window.scrollTo({top:0, behavior:'smooth'});
+        }, {once:true});
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        feedback.className = 'feedback show bad';
+        feedback.textContent = opt.feedback;
+      }
+    });
+  });
+}
+
+function showEnding(){
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('endingScreen').classList.remove('hidden');
+
+  document.getElementById('endingText1').textContent =
+    '수아는 한참을 서 있다가, 천천히 문 앞에서 비켜섰다. "…진짜 방관 안 할 거지?" "응. 이번엔 진짜야."';
+  document.querySelector('#endingScreen .note').innerHTML =
+    '<span class="label">사건 정리</span>' + finalStage.explanation;
+  document.getElementById('endingText2').textContent =
+    '연주는 담임 선생님께 사실대로 이야기했고, 학교폭력대책심의위원회가 열렸다. 수아는 상담 선생님과 117 상담센터의 도움을 받아 천천히 마음을 추스르기 시작했다. 태형과 연아도 자신들의 행동을 책임지기로 했다.';
+  document.getElementById('endingText3').textContent =
+    '그날 이후, 3층 화장실의 소문은 더 이상 아이들 입에 오르내리지 않았다. 대신 아이들은 알게 되었다. 진짜 소원을 이루는 방법은 거울 앞에서 비는 게 아니라, 서로의 이야기에 귀 기울이는 것이었다는 걸.';
+
+  const summary = [
+    {n:'01', t:'집단적 학교폭력', d:'여러 명이 한 사람을 지속적으로 괴롭히는 폭력의 심각성을 이해했다.'},
+    {n:'02', t:'폭력의 악순환', d:'보복은 또 다른 폭력을 낳을 뿐, 문제를 해결하지 못한다는 것을 배웠다.'},
+    {n:'03', t:'도움 요청의 용기', d:'혼자 해결하려 하지 않고 117 같은 도움을 요청하는 것도 용기임을 알았다.'},
+    {n:'04', t:'도덕적 상상력', d:'타인의 고통을 상상하고 결과를 예측하는 힘의 중요성을 확인했다.'},
+    {n:'05', t:'방관자에서 조력자로', d:'지켜보기만 하지 않고 곁에서 함께 행동하기로 약속했다.'}
+  ];
+  const grid = document.getElementById('summaryGrid');
+  grid.innerHTML = '';
+  summary.forEach(s=>{
+    const c = document.createElement('div');
+    c.className = 'summary-card';
+    c.innerHTML = '<span class="num">'+s.n+'</span><div class="t">'+s.t+'</div><div class="d">'+s.d+'</div>';
+    grid.appendChild(c);
+  });
+}
+
+document.getElementById('startBtn').addEventListener('click', ()=>{
+  document.getElementById('introScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  renderStage();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  stageIndex = 0;
+  solvedCount = 0;
+  evidenceList.innerHTML = '<div class="evidence-empty">아직 수집된 단서가 없습니다.</div>';
+  document.getElementById('endingScreen').classList.add('hidden');
+  document.getElementById('introScreen').classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+renderProgress();
+</script>
+</body>
+</html>
